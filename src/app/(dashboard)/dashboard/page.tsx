@@ -18,6 +18,7 @@ import type { AccountsSummary } from "@/services/account-service";
 import type { BudgetsOverview } from "@/services/budget-service";
 import type { GoalDto } from "@/services/goal-service";
 import type { NetWorthSummary } from "@/services/liability-service";
+import type { HealthScoreBreakdown } from "@/services/reports-service";
 import type {
   TransactionDto,
   TransactionsAnalytics,
@@ -41,6 +42,7 @@ function DashboardContent() {
   const [txAnalytics, setTxAnalytics] = React.useState<TransactionsAnalytics | null>(null);
   const [budgetOverview, setBudgetOverview] = React.useState<BudgetsOverview | null>(null);
   const [topGoal, setTopGoal] = React.useState<GoalDto | null>(null);
+  const [healthScore, setHealthScore] = React.useState<HealthScoreBreakdown | null>(null);
   const [recentTx, setRecentTx] = React.useState<TransactionDto[]>([]);
 
   React.useEffect(() => {
@@ -57,8 +59,9 @@ function DashboardContent() {
       fetch(`/api/budgets?period=monthly&year=${year}&month=${month}`).then((r) => r.json()),
       fetch("/api/net-worth").then((r) => r.json()),
       fetch("/api/goals").then((r) => r.json()),
+      fetch(`/api/reports?year=${year}`).then((r) => r.json()),
     ])
-      .then(([accJson, txJson, budgetJson, nwJson, goalsJson]) => {
+      .then(([accJson, txJson, budgetJson, nwJson, goalsJson, repJson]) => {
         if (cancelled) return;
         if (accJson?.success && accJson.data) {
           setAccountSummary(accJson.data.summary);
@@ -75,6 +78,9 @@ function DashboardContent() {
         }
         if (goalsJson?.success && goalsJson.data?.goals?.length > 0) {
           setTopGoal(goalsJson.data.goals[0]);
+        }
+        if (repJson?.success && repJson.data?.healthScore) {
+          setHealthScore(repJson.data.healthScore);
         }
       })
       .catch(() => {
@@ -141,6 +147,15 @@ function DashboardContent() {
         : "Create your ৳1 Crore plan in Goals",
       isRate: true,
     },
+    {
+      title: "Financial Health Score",
+      value: healthScore?.score ?? 0,
+      note: healthScore
+        ? `${healthScore.grade} (out of 100)`
+        : "Calculated in Reports & Analytics",
+      isRate: false,
+      isScore: true,
+    },
   ] as const;
 
   return (
@@ -185,7 +200,9 @@ function DashboardContent() {
                 <Skeleton className="mt-1 h-8 w-36" />
               ) : (
                 <CardTitle className="text-2xl font-bold">
-                  {kpi.isRate ? (
+                  {"isScore" in kpi && kpi.isScore ? (
+                    <span className="font-mono">{kpi.value}/100</span>
+                  ) : kpi.isRate ? (
                     <span className="font-mono">{kpi.value.toFixed(1)}%</span>
                   ) : (
                     <BdtAmount amount={kpi.value} />
