@@ -4,11 +4,16 @@ import { requireApiAuth } from "@/lib/auth/guards";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { AccountModel } from "@/models/Account";
 import { AssetModel } from "@/models/Asset";
+import { InvestmentModel } from "@/models/Investment";
 import { LiabilityModel } from "@/models/Liability";
 import {
   computeAccountsSummary,
   serializeAccount,
 } from "@/services/account-service";
+import {
+  computePortfolioSummary,
+  serializeInvestment,
+} from "@/services/investment-service";
 import {
   computeNetWorthSummary,
   serializeAsset,
@@ -24,23 +29,28 @@ export async function GET() {
   await connectToDatabase();
   const userObjId = new mongoose.Types.ObjectId(authResult.userId);
 
-  const [accountDocs, assetDocs, liabilityDocs] = await Promise.all([
-    AccountModel.find({ userId: userObjId }).exec(),
-    AssetModel.find({ userId: userObjId }).exec(),
-    LiabilityModel.find({ userId: userObjId }).exec(),
-  ]);
+  const [accountDocs, assetDocs, liabilityDocs, investmentDocs] =
+    await Promise.all([
+      AccountModel.find({ userId: userObjId }).exec(),
+      AssetModel.find({ userId: userObjId }).exec(),
+      LiabilityModel.find({ userId: userObjId }).exec(),
+      InvestmentModel.find({ userId: userObjId }).exec(),
+    ]);
 
   const accountsSummary = computeAccountsSummary(
     accountDocs.map(serializeAccount)
   );
   const assets = assetDocs.map(serializeAsset);
   const liabilities = liabilityDocs.map(serializeLiability);
+  const portfolioSummary = computePortfolioSummary(
+    investmentDocs.map(serializeInvestment)
+  );
 
   const netWorthSummary = computeNetWorthSummary({
     accountsSummary,
     assets,
     liabilities,
-    investmentAssets: 0, // Extended with InvestmentModel in Phase 8
+    investmentAssets: portfolioSummary.totalCurrentValue,
   });
 
   return NextResponse.json({
@@ -49,6 +59,7 @@ export async function GET() {
       summary: netWorthSummary,
       assets,
       liabilities,
+      portfolioSummary,
     },
   });
 }

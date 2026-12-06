@@ -114,6 +114,12 @@ function DashboardContent() {
       isRate: true,
     },
     {
+      title: "Total Investments",
+      value: netWorthSummary?.investmentAssets ?? 0,
+      note: "DPS, FDR, Sanchayapatra, MF & Stocks",
+      isRate: false,
+    },
+    {
       title: "Budget Utilization",
       value: budgetOverview?.overallUtilizationPct ?? 0,
       note: budgetOverview

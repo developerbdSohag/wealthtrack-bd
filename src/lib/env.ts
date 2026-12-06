@@ -13,6 +13,8 @@ const serverEnvSchema = z.object({
   DSE_FEED_MODE: z.enum(["snapshot", "licensed", "manual"]).default("snapshot"),
   CSE_FEED_MODE: z.enum(["snapshot", "licensed", "manual"]).default("snapshot"),
   MARKET_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(60000).default(5000),
+  MARKET_LICENSED_API_URL: z.string().trim().optional().default(""),
+  MARKET_LICENSED_API_KEY: z.string().trim().optional().default(""),
   NEXT_PUBLIC_APP_NAME: z.string().trim().default("WealthTrack BD"),
   NEXT_PUBLIC_APP_URL: z.string().trim().default("http://localhost:3000"),
 });
