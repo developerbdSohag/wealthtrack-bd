@@ -29,7 +29,7 @@ export const SITE_CONFIG = {
 
 export const APP_NAV_ITEMS = [
   { key: "overview", href: "/dashboard", icon: "LayoutDashboard", phase: 2 },
-  { key: "transactions", href: "/dashboard?module=transactions", icon: "ArrowLeftRight", phase: 5 },
+  { key: "transactions", href: "/transactions", icon: "ArrowLeftRight", phase: 5 },
   { key: "accounts", href: "/accounts", icon: "Wallet", phase: 4 },
   { key: "budgets", href: "/dashboard?module=budgets", icon: "PieChart", phase: 6 },
   { key: "investments", href: "/dashboard?module=investments", icon: "TrendingUp", phase: 8 },
@@ -46,7 +46,7 @@ export const DEVELOPMENT_PHASES = [
   { phase: 2, title: "UI/UX Design System & Landing Page", status: "completed" },
   { phase: 3, title: "Authentication & User Management", status: "completed" },
   { phase: 4, title: "Database Design & Account Management", status: "completed" },
-  { phase: 5, title: "Income & Expense Management", status: "upcoming" },
+  { phase: 5, title: "Income & Expense Management", status: "completed" },
   { phase: 6, title: "Budget & Financial Planning", status: "upcoming" },
   { phase: 7, title: "Assets, Liabilities & Net Worth", status: "upcoming" },
   { phase: 8, title: "Investments & DSE/CSE Live Feed", status: "upcoming" },

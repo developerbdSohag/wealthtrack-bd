@@ -24,7 +24,6 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
 import { APP_NAV_ITEMS, SITE_CONFIG } from "@/config/site";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
 import { useUiStore } from "@/store/ui-store";
@@ -97,6 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const label = t.shell[item.key];
             const isActive =
               (item.key === "overview" && pathname === "/dashboard") ||
+              (item.key === "transactions" && pathname === "/transactions") ||
               (item.key === "accounts" && pathname === "/accounts") ||
               (item.key === "settings" && pathname === "/settings");
             return (
@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Icon className="h-4 w-4 shrink-0" />
                   {!sidebarCollapsed && <span className="truncate">{label}</span>}
                 </span>
-                {!sidebarCollapsed && item.phase > 4 && (
+                {!sidebarCollapsed && item.phase > 5 && (
                   <span className="font-mono text-[10px] text-slate-400">
                     P{item.phase}
                   </span>
@@ -237,28 +237,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   ? t.shell.settings
                   : pathname === "/accounts"
                     ? t.shell.accounts
-                    : t.shell.overview}
+                    : pathname === "/transactions"
+                      ? t.shell.transactions
+                      : t.shell.overview}
               </span>
               <Badge variant="emerald" className="hidden sm:inline-flex">
-                {status === "authenticated" ? "Authenticated" : "Phase 4 Ready"}
+                {status === "authenticated" ? "Authenticated" : "Phase 5 Ready"}
               </Badge>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="emerald"
-              size="sm"
-              onClick={() =>
-                toast.info("Quick Transaction modal activates in Phase 5", {
-                  description:
-                    "Phase 4 (Accounts) & Phase 5 (Transactions) build the financial ledger.",
-                })
-              }
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Quick Entry</span>
+            <Button asChild variant="emerald" size="sm">
+              <Link href="/transactions">
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Quick Entry</span>
+              </Link>
             </Button>
             <LanguageToggle />
             <ThemeToggle />
@@ -276,7 +270,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           [
             { key: "overview", href: "/dashboard", icon: LayoutDashboard },
             { key: "accounts", href: "/accounts", icon: Wallet },
-            { key: "transactions", href: "/dashboard?module=transactions", icon: ArrowLeftRight },
+            { key: "transactions", href: "/transactions", icon: ArrowLeftRight },
             { key: "settings", href: "/settings", icon: Settings },
           ] as const
         ).map((tab) => {
