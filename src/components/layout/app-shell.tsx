@@ -97,6 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const label = t.shell[item.key];
             const isActive =
               (item.key === "overview" && pathname === "/dashboard") ||
+              (item.key === "accounts" && pathname === "/accounts") ||
               (item.key === "settings" && pathname === "/settings");
             return (
               <Link
@@ -114,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Icon className="h-4 w-4 shrink-0" />
                   {!sidebarCollapsed && <span className="truncate">{label}</span>}
                 </span>
-                {!sidebarCollapsed && item.phase > 3 && (
+                {!sidebarCollapsed && item.phase > 4 && (
                   <span className="font-mono text-[10px] text-slate-400">
                     P{item.phase}
                   </span>
@@ -232,10 +233,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold sm:text-base">
-                {pathname === "/settings" ? t.shell.settings : t.shell.overview}
+                {pathname === "/settings"
+                  ? t.shell.settings
+                  : pathname === "/accounts"
+                    ? t.shell.accounts
+                    : t.shell.overview}
               </span>
               <Badge variant="emerald" className="hidden sm:inline-flex">
-                {status === "authenticated" ? "Authenticated" : "Phase 3 Ready"}
+                {status === "authenticated" ? "Authenticated" : "Phase 4 Ready"}
               </Badge>
             </div>
           </div>
@@ -270,8 +275,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {(
           [
             { key: "overview", href: "/dashboard", icon: LayoutDashboard },
+            { key: "accounts", href: "/accounts", icon: Wallet },
             { key: "transactions", href: "/dashboard?module=transactions", icon: ArrowLeftRight },
-            { key: "market", href: "/dashboard?module=market", icon: Activity },
             { key: "settings", href: "/settings", icon: Settings },
           ] as const
         ).map((tab) => {

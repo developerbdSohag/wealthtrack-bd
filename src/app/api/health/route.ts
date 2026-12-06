@@ -11,7 +11,7 @@ export async function GET(): Promise<NextResponse<ApiResponse<HealthCheckPayload
 
   const payload: HealthCheckPayload = {
     app: env.NEXT_PUBLIC_APP_NAME,
-    phase: "Phase 3 — Authentication & User Management",
+    phase: "Phase 4 — Database Design & Account Management",
     status: database.state === "disconnected" ? "degraded" : "ok",
     timestamp: new Date().toISOString(),
     runtime: {
