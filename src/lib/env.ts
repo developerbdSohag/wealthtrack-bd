@@ -8,6 +8,8 @@ const serverEnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().trim().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().trim().optional().default(""),
   ENCRYPTION_KEY: z.string().trim().optional().default(""),
+  RESEND_API_KEY: z.string().trim().optional().default(""),
+  EMAIL_FROM: z.string().trim().optional().default("WealthTrack BD <no-reply@wealthtrack.bd>"),
   DSE_FEED_MODE: z.enum(["snapshot", "licensed", "manual"]).default("snapshot"),
   CSE_FEED_MODE: z.enum(["snapshot", "licensed", "manual"]).default("snapshot"),
   MARKET_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(60000).default(5000),

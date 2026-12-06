@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getAuthEnvironmentReadiness } from "@/lib/auth/guards";
 import { getDatabaseStatus } from "@/lib/db/mongoose";
 import { getServerEnv } from "@/lib/env";
 import type { ApiResponse, HealthCheckPayload } from "@/types/finance";
@@ -6,10 +7,11 @@ import type { ApiResponse, HealthCheckPayload } from "@/types/finance";
 export async function GET(): Promise<NextResponse<ApiResponse<HealthCheckPayload>>> {
   const env = getServerEnv();
   const database = await getDatabaseStatus();
+  const auth = getAuthEnvironmentReadiness();
 
   const payload: HealthCheckPayload = {
     app: env.NEXT_PUBLIC_APP_NAME,
-    phase: "Phase 1 — Architecture & Environment Setup",
+    phase: "Phase 3 — Authentication & User Management",
     status: database.state === "disconnected" ? "degraded" : "ok",
     timestamp: new Date().toISOString(),
     runtime: {
@@ -17,6 +19,7 @@ export async function GET(): Promise<NextResponse<ApiResponse<HealthCheckPayload
       environment: env.NODE_ENV,
     },
     database,
+    auth,
     marketAdapters: {
       dseMode: env.DSE_FEED_MODE,
       cseMode: env.CSE_FEED_MODE,

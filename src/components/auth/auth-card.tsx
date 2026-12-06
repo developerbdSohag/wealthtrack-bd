@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useDictionary } from "@/lib/i18n/use-dictionary";
@@ -29,6 +30,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 type RegisterValues = z.infer<typeof registerSchema>;
 
 export function AuthCard({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
   const { t } = useDictionary();
   const isRegister = mode === "register";
 
@@ -45,10 +47,62 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
     },
   });
 
-  const onSubmit = (values: LoginValues | RegisterValues) => {
-    toast.info(t.auth.phase3Notice, {
-      description: `Validated input for ${values.email}. Ready for Phase 3 Auth.js endpoint.`,
-    });
+  const onSubmit = async (values: LoginValues | RegisterValues) => {
+    try {
+      if (isRegister) {
+        const regValues = values as RegisterValues;
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(regValues),
+        });
+        const json = (await response.json()) as {
+          success: boolean;
+          error?: { message?: string };
+        };
+
+        if (!response.ok || !json.success) {
+          toast.error(json.error?.message || "Registration failed.");
+          return;
+        }
+
+        toast.success("Account created! Signing you in...");
+        const loginRes = await signIn("credentials", {
+          email: regValues.email,
+          password: regValues.password,
+          redirect: false,
+        });
+
+        if (loginRes?.error) {
+          router.push("/login");
+          return;
+        }
+        router.push("/dashboard");
+        router.refresh();
+        return;
+      }
+
+      const result = await signIn("credentials", {
+        email: values.email,
+        password: values.password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        toast.error("Invalid email or password (or MongoDB is not yet configured).");
+        return;
+      }
+
+      toast.success("Welcome back to WealthTrack BD!");
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      toast.error("Network error while authenticating. Please try again.");
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    await signIn("google", { callbackUrl: "/dashboard" });
   };
 
   return (
@@ -84,12 +138,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             type="button"
             variant="outline"
             className="w-full"
-            onClick={() =>
-              toast.info("Google OAuth connects in Phase 3", {
-                description:
-                  "Add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env.local during Phase 3.",
-              })
-            }
+            onClick={handleGoogleLogin}
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -148,15 +197,12 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               <div className="flex items-center justify-between">
                 <Label htmlFor="auth-password">{t.auth.passwordLabel}</Label>
                 {!isRegister && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toast.info("Password reset flow activates in Phase 3.")
-                    }
+                  <Link
+                    href="/forgot-password"
                     className="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
                   >
                     {t.auth.forgotPassword}
-                  </button>
+                  </Link>
                 )}
               </div>
               <div className="relative">
@@ -180,13 +226,13 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               className="w-full"
               disabled={isSubmitting}
             >
-              {isRegister ? t.nav.getStarted : t.nav.signIn}
+              {isSubmitting
+                ? "Please wait..."
+                : isRegister
+                  ? t.nav.getStarted
+                  : t.nav.signIn}
             </Button>
           </form>
-
-          <Badge variant="outline" className="w-full justify-center py-1.5 text-[11px] font-normal">
-            {t.auth.phase3Notice}
-          </Badge>
 
           <p className="text-center text-xs text-slate-500 dark:text-zinc-400">
             {isRegister ? t.auth.hasAccount : t.auth.noAccount}{" "}

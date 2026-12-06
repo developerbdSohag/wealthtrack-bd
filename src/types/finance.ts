@@ -35,6 +35,11 @@ export interface HealthCheckPayload {
     state: "connected" | "connecting" | "disconnected" | "not_configured";
     message: string;
   };
+  auth?: {
+    databaseConfigured: boolean;
+    authSecretConfigured: boolean;
+    googleOAuthConfigured: boolean;
+  };
   marketAdapters: {
     dseMode: string;
     cseMode: string;

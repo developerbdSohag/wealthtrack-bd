@@ -38,13 +38,13 @@ export const APP_NAV_ITEMS = [
   { key: "liabilities", href: "/dashboard?module=liabilities", icon: "CreditCard", phase: 7 },
   { key: "reports", href: "/dashboard?module=reports", icon: "FileSpreadsheet", phase: 10 },
   { key: "tax", href: "/dashboard?module=tax", icon: "Calculator", phase: 11 },
-  { key: "settings", href: "/dashboard?module=settings", icon: "Settings", phase: 3 },
+  { key: "settings", href: "/settings", icon: "Settings", phase: 3 },
 ] as const;
 
 export const DEVELOPMENT_PHASES = [
   { phase: 1, title: "Architecture & Environment Setup", status: "completed" },
   { phase: 2, title: "UI/UX Design System & Landing Page", status: "completed" },
-  { phase: 3, title: "Authentication & User Management", status: "upcoming" },
+  { phase: 3, title: "Authentication & User Management", status: "completed" },
   { phase: 4, title: "Database Design & Account Management", status: "upcoming" },
   { phase: 5, title: "Income & Expense Management", status: "upcoming" },
   { phase: 6, title: "Budget & Financial Planning", status: "upcoming" },

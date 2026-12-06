@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import {
   Activity,
   ArrowLeftRight,
@@ -13,6 +14,7 @@ import {
   FileSpreadsheet,
   Layers,
   LayoutDashboard,
+  LogOut,
   Menu,
   PieChart,
   Plus,
@@ -48,6 +50,7 @@ const ICON_MAP = {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
   const { t } = useDictionary();
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
@@ -92,7 +95,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {APP_NAV_ITEMS.map((item) => {
             const Icon = ICON_MAP[item.icon];
             const label = t.shell[item.key];
-            const isOverview = item.key === "overview" && pathname === "/dashboard";
+            const isActive =
+              (item.key === "overview" && pathname === "/dashboard") ||
+              (item.key === "settings" && pathname === "/settings");
             return (
               <Link
                 key={item.key}
@@ -100,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 title={sidebarCollapsed ? label : undefined}
                 className={cn(
                   "flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isOverview
+                  isActive
                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                 )}
@@ -109,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Icon className="h-4 w-4 shrink-0" />
                   {!sidebarCollapsed && <span className="truncate">{label}</span>}
                 </span>
-                {!sidebarCollapsed && item.phase > 2 && (
+                {!sidebarCollapsed && item.phase > 3 && (
                   <span className="font-mono text-[10px] text-slate-400">
                     P{item.phase}
                   </span>
@@ -121,15 +126,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {!sidebarCollapsed && (
           <div className="border-t border-slate-200/80 p-4 dark:border-zinc-800/80">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950">
-              <p className="font-semibold">Phase 2 Shell Active</p>
-              <p className="mt-1 text-slate-500 dark:text-zinc-400">
-                Sign in &amp; DB persistence wire up in Phases 3–4.
-              </p>
-              <Button asChild variant="outline" size="sm" className="mt-3 w-full">
-                <Link href="/login">{t.nav.signIn}</Link>
-              </Button>
-            </div>
+            {status === "authenticated" && session?.user ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate font-semibold">{session.user.name}</p>
+                  <Badge variant="emerald" className="text-[10px] uppercase">
+                    {session.user.role}
+                  </Badge>
+                </div>
+                <p className="mt-0.5 truncate text-slate-500 dark:text-zinc-400">
+                  {session.user.email}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 w-full"
+                  onClick={() => signOut({ callbackUrl: "/" })}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </Button>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950">
+                <p className="font-semibold">Guest Preview</p>
+                <p className="mt-1 text-slate-500 dark:text-zinc-400">
+                  Sign in to access your encrypted personal finance workspace.
+                </p>
+                <Button asChild variant="emerald" size="sm" className="mt-3 w-full">
+                  <Link href="/login">{t.nav.signIn}</Link>
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </aside>
@@ -176,9 +205,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <Icon className="h-4 w-4" />
                       {t.shell[item.key]}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">
-                      P{item.phase}
-                    </Badge>
+                    {item.phase > 3 && (
+                      <Badge variant="outline" className="text-[10px]">
+                        P{item.phase}
+                      </Badge>
+                    )}
                   </Link>
                 );
               })}
@@ -201,10 +232,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold sm:text-base">
-                {t.shell.overview}
+                {pathname === "/settings" ? t.shell.settings : t.shell.overview}
               </span>
               <Badge variant="emerald" className="hidden sm:inline-flex">
-                Phase 2 UI Shell
+                {status === "authenticated" ? "Authenticated" : "Phase 3 Ready"}
               </Badge>
             </div>
           </div>
@@ -217,7 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() =>
                 toast.info("Quick Transaction modal activates in Phase 5", {
                   description:
-                    "Phase 3 (Auth) and Phase 4 (Accounts) connect MongoDB before recording live entries.",
+                    "Phase 4 (Accounts) & Phase 5 (Transactions) build the financial ledger.",
                 })
               }
             >
@@ -241,7 +272,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             { key: "overview", href: "/dashboard", icon: LayoutDashboard },
             { key: "transactions", href: "/dashboard?module=transactions", icon: ArrowLeftRight },
             { key: "market", href: "/dashboard?module=market", icon: Activity },
-            { key: "tax", href: "/dashboard?module=tax", icon: Calculator },
+            { key: "settings", href: "/settings", icon: Settings },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
