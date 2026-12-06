@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Hind_Siliguri, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { AppProviders } from "@/components/shared/theme-provider";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
 
@@ -11,6 +12,12 @@ const jakartaSans = Plus_Jakarta_Sans({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-hind-siliguri",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["bengali", "latin"],
 });
 
 export const metadata: Metadata = {
@@ -29,11 +36,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${jakartaSans.variable} ${jetbrainsMono.variable} ${hindSiliguri.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-50 flex flex-col">
-        {children}
+      <body className="min-h-full bg-background text-foreground flex flex-col">
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );
