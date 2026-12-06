@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { AccountsSummary } from "@/services/account-service";
+import type { BudgetsOverview } from "@/services/budget-service";
 import type {
   TransactionDto,
   TransactionsAnalytics,
@@ -35,6 +36,7 @@ function DashboardContent() {
   const [showSkeletons, setShowSkeletons] = React.useState(false);
   const [accountSummary, setAccountSummary] = React.useState<AccountsSummary | null>(null);
   const [txAnalytics, setTxAnalytics] = React.useState<TransactionsAnalytics | null>(null);
+  const [budgetOverview, setBudgetOverview] = React.useState<BudgetsOverview | null>(null);
   const [recentTx, setRecentTx] = React.useState<TransactionDto[]>([]);
 
   React.useEffect(() => {
@@ -48,8 +50,9 @@ function DashboardContent() {
     Promise.all([
       fetch("/api/accounts").then((r) => r.json()),
       fetch(`/api/transactions?year=${year}&month=${month}`).then((r) => r.json()),
+      fetch(`/api/budgets?period=monthly&year=${year}&month=${month}`).then((r) => r.json()),
     ])
-      .then(([accJson, txJson]) => {
+      .then(([accJson, txJson, budgetJson]) => {
         if (cancelled) return;
         if (accJson?.success && accJson.data) {
           setAccountSummary(accJson.data.summary);
@@ -57,6 +60,9 @@ function DashboardContent() {
         if (txJson?.success && txJson.data) {
           setTxAnalytics(txJson.data.analytics);
           setRecentTx((txJson.data.transactions ?? []).slice(0, 5));
+        }
+        if (budgetJson?.success && budgetJson.data) {
+          setBudgetOverview(budgetJson.data.overview);
         }
       })
       .catch(() => {
@@ -102,10 +108,12 @@ function DashboardContent() {
       isRate: true,
     },
     {
-      title: "Total Liabilities",
-      value: accountSummary?.totalCreditCardDue ?? 0,
-      note: "Credit card dues (+ loans in Phase 7)",
-      isRate: false,
+      title: "Budget Utilization",
+      value: budgetOverview?.overallUtilizationPct ?? 0,
+      note: budgetOverview
+        ? `${budgetOverview.overspentCount} overspent · ${budgetOverview.warningCount} warning`
+        : "Monthly planned vs actual spending",
+      isRate: true,
     },
   ] as const;
 
