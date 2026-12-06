@@ -263,7 +263,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                     : t.shell.overview}
               </span>
               <Badge variant="emerald" className="hidden sm:inline-flex">
-                {status === "authenticated" ? "Authenticated" : "Phase 11 Ready"}
+                {status === "authenticated" ? "Authenticated" : "All 12 Phases Ready"}
               </Badge>
             </div>
           </div>

@@ -1,5 +1,5 @@
 /**
- * Formats a numeric amount using Bangladeshi Taka (BDT) Lakh/Crore grouping.
+ * Formats a numeric amount using Bangladeshi Taka (BDT) Lakh/Crore (3-2-2) grouping.
  */
 export function formatBDT(
   amount: number,
@@ -7,7 +7,7 @@ export function formatBDT(
 ): string {
   const { showDecimals = false, currencySymbol = "৳" } = options;
   const safeAmount = Number.isFinite(amount) ? amount : 0;
-  const formatted = new Intl.NumberFormat("en-BD", {
+  const formatted = new Intl.NumberFormat("en-IN", {
     minimumFractionDigits: showDecimals ? 2 : 0,
     maximumFractionDigits: showDecimals ? 2 : 0,
   }).format(Math.abs(safeAmount));

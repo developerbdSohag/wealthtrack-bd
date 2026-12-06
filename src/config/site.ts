@@ -53,5 +53,5 @@ export const DEVELOPMENT_PHASES = [
   { phase: 9, title: "Financial Goals & ৳1 Crore Planner", status: "completed" },
   { phase: 10, title: "Reports, PDF & Excel Analytics", status: "completed" },
   { phase: 11, title: "Bangladesh Income Tax Module", status: "completed" },
-  { phase: 12, title: "Testing, Security Audit & Deployment", status: "upcoming" },
+  { phase: 12, title: "Testing, Security Audit & Deployment", status: "completed" },
 ] as const;
