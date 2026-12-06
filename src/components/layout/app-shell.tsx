@@ -99,6 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               (item.key === "transactions" && pathname === "/transactions") ||
               (item.key === "accounts" && pathname === "/accounts") ||
               (item.key === "budgets" && pathname === "/budgets") ||
+              (item.key === "liabilities" && pathname === "/liabilities") ||
               (item.key === "settings" && pathname === "/settings");
             return (
               <Link
@@ -116,7 +117,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Icon className="h-4 w-4 shrink-0" />
                   {!sidebarCollapsed && <span className="truncate">{label}</span>}
                 </span>
-                {!sidebarCollapsed && item.phase > 6 && (
+                {!sidebarCollapsed && item.phase > 7 && (
                   <span className="font-mono text-[10px] text-slate-400">
                     P{item.phase}
                   </span>
@@ -242,10 +243,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       ? t.shell.transactions
                       : pathname === "/budgets"
                         ? t.shell.budgets
-                        : t.shell.overview}
+                        : pathname === "/liabilities"
+                          ? t.shell.liabilities
+                          : t.shell.overview}
               </span>
               <Badge variant="emerald" className="hidden sm:inline-flex">
-                {status === "authenticated" ? "Authenticated" : "Phase 6 Ready"}
+                {status === "authenticated" ? "Authenticated" : "Phase 7 Ready"}
               </Badge>
             </div>
           </div>

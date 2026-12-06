@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { AccountsSummary } from "@/services/account-service";
 import type { BudgetsOverview } from "@/services/budget-service";
+import type { NetWorthSummary } from "@/services/liability-service";
 import type {
   TransactionDto,
   TransactionsAnalytics,
@@ -35,6 +36,7 @@ function DashboardContent() {
 
   const [showSkeletons, setShowSkeletons] = React.useState(false);
   const [accountSummary, setAccountSummary] = React.useState<AccountsSummary | null>(null);
+  const [netWorthSummary, setNetWorthSummary] = React.useState<NetWorthSummary | null>(null);
   const [txAnalytics, setTxAnalytics] = React.useState<TransactionsAnalytics | null>(null);
   const [budgetOverview, setBudgetOverview] = React.useState<BudgetsOverview | null>(null);
   const [recentTx, setRecentTx] = React.useState<TransactionDto[]>([]);
@@ -51,8 +53,9 @@ function DashboardContent() {
       fetch("/api/accounts").then((r) => r.json()),
       fetch(`/api/transactions?year=${year}&month=${month}`).then((r) => r.json()),
       fetch(`/api/budgets?period=monthly&year=${year}&month=${month}`).then((r) => r.json()),
+      fetch("/api/net-worth").then((r) => r.json()),
     ])
-      .then(([accJson, txJson, budgetJson]) => {
+      .then(([accJson, txJson, budgetJson, nwJson]) => {
         if (cancelled) return;
         if (accJson?.success && accJson.data) {
           setAccountSummary(accJson.data.summary);
@@ -63,6 +66,9 @@ function DashboardContent() {
         }
         if (budgetJson?.success && budgetJson.data) {
           setBudgetOverview(budgetJson.data.overview);
+        }
+        if (nwJson?.success && nwJson.data) {
+          setNetWorthSummary(nwJson.data.summary);
         }
       })
       .catch(() => {
@@ -77,10 +83,10 @@ function DashboardContent() {
   const kpis = [
     {
       title: "Total Net Worth",
-      value: accountSummary?.netAccountBalance ?? 0,
-      note: accountSummary
-        ? `${accountSummary.activeCount} active accounts`
-        : "From live accounts & investments",
+      value: netWorthSummary?.netWorth ?? accountSummary?.netAccountBalance ?? 0,
+      note: netWorthSummary
+        ? `Assets ${netWorthSummary.totalAssets.toLocaleString("en-BD")} − Debt ${netWorthSummary.totalLiabilities.toLocaleString("en-BD")}`
+        : "From live accounts, assets & loans",
       isRate: false,
     },
     {
