@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { AccountsSummary } from "@/services/account-service";
 import type { BudgetsOverview } from "@/services/budget-service";
+import type { GoalDto } from "@/services/goal-service";
 import type { NetWorthSummary } from "@/services/liability-service";
 import type {
   TransactionDto,
@@ -39,6 +40,7 @@ function DashboardContent() {
   const [netWorthSummary, setNetWorthSummary] = React.useState<NetWorthSummary | null>(null);
   const [txAnalytics, setTxAnalytics] = React.useState<TransactionsAnalytics | null>(null);
   const [budgetOverview, setBudgetOverview] = React.useState<BudgetsOverview | null>(null);
+  const [topGoal, setTopGoal] = React.useState<GoalDto | null>(null);
   const [recentTx, setRecentTx] = React.useState<TransactionDto[]>([]);
 
   React.useEffect(() => {
@@ -54,8 +56,9 @@ function DashboardContent() {
       fetch(`/api/transactions?year=${year}&month=${month}`).then((r) => r.json()),
       fetch(`/api/budgets?period=monthly&year=${year}&month=${month}`).then((r) => r.json()),
       fetch("/api/net-worth").then((r) => r.json()),
+      fetch("/api/goals").then((r) => r.json()),
     ])
-      .then(([accJson, txJson, budgetJson, nwJson]) => {
+      .then(([accJson, txJson, budgetJson, nwJson, goalsJson]) => {
         if (cancelled) return;
         if (accJson?.success && accJson.data) {
           setAccountSummary(accJson.data.summary);
@@ -69,6 +72,9 @@ function DashboardContent() {
         }
         if (nwJson?.success && nwJson.data) {
           setNetWorthSummary(nwJson.data.summary);
+        }
+        if (goalsJson?.success && goalsJson.data?.goals?.length > 0) {
+          setTopGoal(goalsJson.data.goals[0]);
         }
       })
       .catch(() => {
@@ -125,6 +131,14 @@ function DashboardContent() {
       note: budgetOverview
         ? `${budgetOverview.overspentCount} overspent · ${budgetOverview.warningCount} warning`
         : "Monthly planned vs actual spending",
+      isRate: true,
+    },
+    {
+      title: topGoal ? topGoal.title : "৳1 Crore Goal Progress",
+      value: topGoal?.currentProgressPct ?? 0,
+      note: topGoal
+        ? `Est. FV ${(topGoal.projection.finalModerate / 1_00_000).toFixed(1)}L`
+        : "Create your ৳1 Crore plan in Goals",
       isRate: true,
     },
   ] as const;
