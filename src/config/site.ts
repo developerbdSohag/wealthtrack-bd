@@ -37,7 +37,7 @@ export const APP_NAV_ITEMS = [
   { key: "goals", href: "/goals", icon: "Target", phase: 9 },
   { key: "liabilities", href: "/liabilities", icon: "CreditCard", phase: 7 },
   { key: "reports", href: "/reports", icon: "FileSpreadsheet", phase: 10 },
-  { key: "tax", href: "/dashboard?module=tax", icon: "Calculator", phase: 11 },
+  { key: "tax", href: "/tax", icon: "Calculator", phase: 11 },
   { key: "settings", href: "/settings", icon: "Settings", phase: 3 },
 ] as const;
 
@@ -52,6 +52,6 @@ export const DEVELOPMENT_PHASES = [
   { phase: 8, title: "Investments & DSE/CSE Live Feed", status: "completed" },
   { phase: 9, title: "Financial Goals & ৳1 Crore Planner", status: "completed" },
   { phase: 10, title: "Reports, PDF & Excel Analytics", status: "completed" },
-  { phase: 11, title: "Bangladesh Income Tax Module", status: "upcoming" },
+  { phase: 11, title: "Bangladesh Income Tax Module", status: "completed" },
   { phase: 12, title: "Testing, Security Audit & Deployment", status: "upcoming" },
 ] as const;
